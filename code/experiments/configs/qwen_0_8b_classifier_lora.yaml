@@ -1,0 +1,58 @@
+# Qwen 0.8B 级别风险分类器 —— LoRA SFT 训练配置
+#
+# 面向 LLaMA-Factory (llamafactory-cli train <本文件>)。
+# 若用 TRL，可参照这里的超参在 SFTConfig 中对应设置。
+#
+# 数据由 prepare_classifier_data.py 生成为 sharegpt / alpaca 格式：
+#   data/processed/sft_train.jsonl / sft_dev.jsonl
+# 需在 LLaMA-Factory 的 data/dataset_info.json 中登记这两个文件（见实验计划文档）。
+
+### model
+# 优先 Qwen3-0.6B；备选 Qwen2.5-0.5B-Instruct。0.8B 若指官方某具体版本可在此替换。
+model_name_or_path: Qwen/Qwen3-0.6B
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
+
+### dataset
+dataset: risk_classifier_train        # 在 dataset_info.json 中登记
+eval_dataset: risk_classifier_dev
+template: qwen
+cutoff_len: 512                        # 分类输入短、输出仅几十 token，512 足够且省显存
+overwrite_cache: true
+preprocessing_num_workers: 8
+# 只对 assistant 的 JSON 输出计算 loss（不学习重复 prompt）
+train_on_prompt: false
+
+### output
+output_dir: outputs/qwen_0_8b_classifier_lora
+logging_steps: 20
+save_steps: 200
+plot_loss: true
+overwrite_output_dir: true
+report_to: none
+
+### train
+per_device_train_batch_size: 4        # 8GB 显存友好；仍 OOM 就降到 2 或 1
+gradient_accumulation_steps: 8        # 有效 batch = 4*8 = 32
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.01
+bf16: true
+gradient_checkpointing: true          # 用算力换显存，大幅降低激活占用
+# 若仍 OOM，取消下一行注释走 QLoRA（4bit，再省一半显存）
+# quantization_bit: 4
+
+### eval
+per_device_eval_batch_size: 4
+eval_strategy: steps
+eval_steps: 200

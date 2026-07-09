@@ -1,0 +1,23 @@
+# 数据抓取 / 处理
+datasets>=2.19.0
+huggingface_hub>=0.23.0
+pandas>=2.0.0
+pyyaml>=6.0
+
+# teacher 自动打标（OpenAI 兼容 API，可对接 OpenAI/DeepSeek/通义/本地 vLLM 等）
+openai>=1.30.0
+tenacity>=8.2.0          # 打标重试
+tqdm>=4.66.0
+
+# 评测
+scikit-learn>=1.3.0
+numpy>=1.24.0
+
+# 训练（可选，放到 GPU 机器上装；本机准备数据时可不装）
+# 推荐用 LLaMA-Factory 或 TRL，见 docs/classifier_0_8b_experiment_plan.md
+# torch>=2.1.0
+# transformers>=4.44.0
+# peft>=0.11.0
+# trl>=0.9.0
+# accelerate>=0.30.0
+# bitsandbytes>=0.43.0   # QLoRA 时需要

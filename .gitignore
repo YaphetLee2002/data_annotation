@@ -1,0 +1,18 @@
+# 数据与产出（可能含敏感内容，不入库）
+data/
+outputs/
+output/
+*.jsonl
+
+# 密钥 / 环境
+.env
+*.key
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.idea/
+.DS_Store

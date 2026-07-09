@@ -1,0 +1,38 @@
+# autolabel.py 的 teacher（云端 API）打标配置
+#
+# 使用 OpenAI 兼容接口，可对接多种服务商，只需改 base_url / model：
+#   - OpenAI:     base_url: https://api.openai.com/v1            model: gpt-4o / gpt-4o-mini
+#   - DeepSeek:   base_url: https://api.deepseek.com             model: deepseek-chat
+#   - 通义千问:    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1   model: qwen-max
+#   - 本地 vLLM:  base_url: http://localhost:8000/v1            model: <本地模型名>
+#
+# API key 从环境变量读取（不要写进配置文件 / 不要提交到 git）：
+#   export TEACHER_API_KEY="sk-..."
+
+# 全量打标（已打好的 1000 条 id 一致，resume 会自动跳过）
+input_path: data/raw/prompts.jsonl
+output_path: data/interim/labeled.jsonl
+
+# API 连接（DeepSeek）
+base_url: https://api.deepseek.com
+model: deepseek-v4-flash
+api_key_env: TEACHER_API_KEY
+
+# 采样 / 生成参数
+temperature: 0.0          # 打标要稳定、可复现
+max_tokens: 400
+request_timeout: 60
+disable_thinking: true    # DeepSeek v4 系列：关闭 thinking，直接输出 JSON（更快、避免截断）
+
+# 并发与重试
+concurrency: 64           # v4-flash 并发上限 2500；停用 Loon 后可用高并发
+max_retries: 4            # 单条失败重试次数（含 JSON 解析失败）
+
+# 断点续跑：已在 output_path 里出现的 id 会跳过
+resume: true
+
+# 打标后做 schema 校验；非法样本写入 rejects_path 供排查
+rejects_path: data/interim/labeled_rejects.jsonl
+
+# 只打标前 N 条（调试用；null 表示全量）
+limit: null

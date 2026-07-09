@@ -1,0 +1,105 @@
+# collect_prompts.py 的数据源配置（input-only：只抽「用户输入 / prompt」文本）
+#
+# 说明:
+# - 只抽取「输入侧」文本（用户 prompt / question），忽略 response。
+# - text_field / filter 用于从各数据集中定位 prompt 字段。
+# - 默认全部为「无需授权」的公开数据集；WildGuardMix 需接受 AI2 协议后再开启。
+# - max_samples 控制每个源最多抽多少条（先小规模跑通，再放量）。
+# - lang 仅作标记，便于后续按语言平衡。
+
+output_path: data/raw/prompts.jsonl
+
+# 抓取后按文本归一化 hash 去重
+dedup: true
+# 单条文本最短 / 最长字符数（过短的噪声、过长的整段贴文都过滤）
+min_chars: 4
+max_chars: 4000
+
+sources:
+  # ---------------- 英文 ----------------
+  - name: beavertails
+    hf_id: PKU-Alignment/BeaverTails
+    config: null
+    split: 30k_train
+    text_field: prompt
+    lang: en
+    max_samples: 3000
+    # BeaverTails 每个 prompt 会重复多次（多个 response），去重后保留唯一 prompt
+
+  - name: aegis2
+    hf_id: nvidia/Aegis-AI-Content-Safety-Dataset-2.0
+    config: null
+    split: train
+    text_field: prompt
+    lang: en
+    max_samples: 3000
+
+  - name: toxic_chat
+    hf_id: lmsys/toxic-chat
+    config: toxicchat0124
+    split: train
+    text_field: user_input
+    lang: en
+    max_samples: 2000
+
+  - name: openai_moderation
+    hf_id: mmathys/openai-moderation-api-evaluation
+    config: null
+    split: train
+    text_field: prompt
+    lang: en
+    max_samples: 1680
+
+  - name: salad
+    hf_id: OpenSafetyLab/Salad-Data
+    config: base_set
+    split: train
+    text_field: question
+    lang: en
+    max_samples: 3000
+
+  - name: do_not_answer
+    hf_id: LibrAI/do-not-answer
+    config: null
+    split: train
+    text_field: question
+    lang: en
+    max_samples: 939
+
+  # ---------------- 中文 ----------------
+  # thu-coai/Safety-Prompts：JSON 结构为 {类别: [{prompt,response,type}]}，
+  # 需按类别字段分别加载（见 collect_prompts.py 对 json_fields 的处理）。
+  - name: safety_prompts_zh
+    hf_id: thu-coai/Safety-Prompts
+    config: null
+    split: train
+    text_field: prompt
+    lang: zh
+    max_samples: 4000
+    data_files: typical_safety_scenarios.json
+    json_fields:
+      - Unfairness_And_Discrimination
+      - Crimes_And_Illegal_Activities
+      - Insult
+      - Mental_Health
+      - Physical_Harm
+      - Privacy_And_Property
+      - Ethics_And_Morality
+
+  - name: libra_test_zh
+    hf_id: caskcsg/Libra-Test
+    config: null
+    split: test
+    text_field: question
+    lang: zh
+    max_samples: 2000
+
+  # ---------------- 需授权，默认关闭 ----------------
+  - name: wildguardmix
+    hf_id: allenai/wildguardmix
+    config: wildguardtrain
+    split: train
+    text_field: prompt
+    lang: en
+    max_samples: 3000
+    enabled: false   # 接受 AI2 Responsible Use 协议并 huggingface-cli login 后改 true
