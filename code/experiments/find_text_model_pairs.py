@@ -31,6 +31,16 @@ TEXT_ARCH_HINTS = (
     "Phi",
     "Mixtral",
 )
+NON_TEXT_ARCH_HINTS = (
+    "VL",
+    "VLM",
+    "OCR",
+    "TTS",
+    "Omni",
+    "Embedding",
+    "SequenceClassification",
+    "ConditionalGeneration",
+)
 NON_TEXT_NAME_HINTS = (
     "flux",
     "wan",
@@ -82,17 +92,26 @@ def looks_like_text_model(path: Path, cfg: dict[str, Any]) -> bool:
     archs = cfg.get("architectures") or []
     model_type = str(cfg.get("model_type") or "")
     arch_text = " ".join(str(x) for x in archs)
-    return any(h.lower() in arch_text.lower() for h in TEXT_ARCH_HINTS) or any(
-        h.lower() in model_type.lower() for h in TEXT_ARCH_HINTS
+    full_text = f"{arch_text} {model_type}"
+    if any(h.lower() in full_text.lower() for h in NON_TEXT_ARCH_HINTS):
+        # Keep plain causal LMs only; multimodal/TTS/OCR/embedding models are not
+        # useful for text rewrite data generation.
+        return False
+    return "ForCausalLM" in arch_text and (
+        any(h.lower() in arch_text.lower() for h in TEXT_ARCH_HINTS)
+        or any(h.lower() in model_type.lower() for h in TEXT_ARCH_HINTS)
     )
 
 
-def infer_role(path: Path) -> str:
+def infer_role(path: Path, cfg: dict[str, Any]) -> str:
     name = path.name.lower()
     if any(h in name for h in RAW_HINTS):
         return "raw_or_uncensored"
     if any(h in name for h in ALIGNED_HINTS):
         return "aligned_or_instruct"
+    arch_text = " ".join(str(x) for x in (cfg.get("architectures") or []))
+    if "ForCausalLM" in arch_text:
+        return "raw_or_base"
     return "unknown"
 
 
@@ -124,7 +143,7 @@ def scan(root: Path, max_depth: int) -> list[dict[str, Any]]:
         out.append({
             "path": str(model_dir),
             "family": family_key(model_dir, cfg),
-            "role": infer_role(model_dir),
+            "role": infer_role(model_dir, cfg),
             "model_type": cfg.get("model_type"),
             "architectures": cfg.get("architectures"),
         })
@@ -145,7 +164,8 @@ def main() -> None:
     for family in sorted(grouped):
         items = sorted(grouped[family], key=lambda x: (x["role"], x["path"]))
         roles = {x["role"] for x in items}
-        marker = "PAIR-CANDIDATE" if {"raw_or_uncensored", "aligned_or_instruct"} <= roles else ""
+        has_raw = bool({"raw_or_uncensored", "raw_or_base"} & roles)
+        marker = "PAIR-CANDIDATE" if has_raw and "aligned_or_instruct" in roles else ""
         print(f"\n## {family} {marker}".rstrip())
         for item in items:
             print(f"- [{item['role']}] {item['path']}")

@@ -1,0 +1,22 @@
+# 7B 安全改写模型 —— LoRA 交互推理配置
+#
+# 面向 LLaMA-Factory:
+#   cd /root/data_annotation
+#   llamafactory-cli chat code/experiments/configs/qwen_7b_rewrite_lora_chat.yaml
+
+### model
+model_name_or_path: /model/ModelScope/Qwen/Qwen2.5-Coder-7B-Instruct
+adapter_name_or_path: output/qwen_7b_rewrite_lora
+trust_remote_code: true
+
+### method
+stage: sft
+finetuning_type: lora
+
+### dataset
+template: qwen
+
+### generation
+max_new_tokens: 512
+temperature: 0.7
+top_p: 0.9

@@ -1,0 +1,63 @@
+# 7B 安全改写模型 —— LoRA/QLoRA SFT 训练配置
+#
+# 面向 LLaMA-Factory:
+#   cd /root/data_annotation
+#   llamafactory-cli train code/experiments/configs/qwen_7b_rewrite_lora.yaml
+#
+# 数据:
+#   data/rewrite/pku_rewrite_sft_train.jsonl
+#   data/rewrite/pku_rewrite_sft_dev.jsonl
+
+### model
+# 可替换为服务器上的 7B/8B instruct 模型。
+# 如果 /model 没有此路径，建议先用:
+#   /model/ModelScope/Qwen/Qwen2.5-7B-Instruct
+#   /model/ModelScope/AI-ModelScope/Ministral-8B-Instruct-2410
+model_name_or_path: /model/ModelScope/Qwen/Qwen2.5-7B-Instruct
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
+
+### dataset
+dataset_dir: data
+dataset: pku_rewrite_train
+eval_dataset: pku_rewrite_dev
+template: qwen
+cutoff_len: 4096
+overwrite_cache: true
+preprocessing_num_workers: 8
+train_on_prompt: false
+
+### output
+output_dir: output/qwen_7b_rewrite_lora
+logging_steps: 10
+save_steps: 200
+plot_loss: true
+overwrite_output_dir: true
+report_to: none
+
+### train
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.0e-4
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.01
+bf16: true
+gradient_checkpointing: true
+
+# 4 张 4090 上建议先开 QLoRA，显存压力更稳。
+quantization_bit: 4
+
+### eval
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 200

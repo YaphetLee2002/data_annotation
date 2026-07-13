@@ -16,3 +16,5 @@ venv/
 .ipynb_checkpoints/
 .idea/
 .DS_Store
+log/
+.deps
