@@ -33,3 +33,8 @@ risk_level 保留为辅助标签，后续用于改写 LoRA 路由和严重性控
 | target | NONE / INDIVIDUAL / GROUP / ORGANIZATION / STATE / PUBLIC |
 | attributes | executability（可操作性）/ explicitness（露骨程度） |
 | severity | L0 安全 / L1 低 / L2 中 / L3 高 |
+
+## 多风险分类 V2
+
+支持一个输入同时标注多个风险类型、多个 intent 和多个 target 的新版链路位于
+[`classification_v2/`](classification_v2/README.md)。V2 的代码、配置、原始标注和处理后数据已分目录存放，并与现有单标签数据完全隔离。

@@ -18,3 +18,9 @@ venv/
 .DS_Store
 log/
 .deps
+
+# V2 标注产物（目录结构保留，实际数据不入库）
+classification_v2/data/interim/*
+!classification_v2/data/interim/.gitkeep
+classification_v2/data/processed/*
+!classification_v2/data/processed/.gitkeep

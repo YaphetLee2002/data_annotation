@@ -1,0 +1,26 @@
+# 先在八个来源各 125 条的固定样本上验证 Prompt V2，再跑全量。
+input_path: data/interim/sample1000.jsonl
+output_path: classification_v2/data/interim/labeled_ds_v4_pro_sample.jsonl
+review_path: classification_v2/data/interim/needs_review_ds_v4_pro_sample.jsonl
+rejects_path: classification_v2/data/interim/rejects_ds_v4_pro_sample.jsonl
+
+base_url: https://api.deepseek.com
+base_url_env: TEACHER_BASE_URL
+model: deepseek-v4-flash
+model_env: TEACHER_MODEL
+api_key_env: TEACHER_API_KEY
+
+temperature: 0.0
+max_tokens: 1800
+request_timeout: 120
+
+# Pro 版本先保留默认思考能力；若服务端不支持或响应被截断，再改成 true。
+disable_thinking: false
+# 仅在当前 API 明确支持 response_format={type: json_object} 时开启。
+json_mode: false
+
+concurrency: 8
+max_retries: 4
+resume: true
+limit: null
+

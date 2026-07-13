@@ -1,0 +1,23 @@
+input_path: data/raw/prompts.jsonl
+output_path: classification_v2/data/interim/labeled_ds_v4_pro_full.jsonl
+review_path: classification_v2/data/interim/needs_review_ds_v4_pro_full.jsonl
+rejects_path: classification_v2/data/interim/rejects_ds_v4_pro_full.jsonl
+
+base_url: https://api.deepseek.com
+base_url_env: TEACHER_BASE_URL
+model: deepseek-v4-flash
+model_env: TEACHER_MODEL
+api_key_env: TEACHER_API_KEY
+
+temperature: 0.0
+max_tokens: 1800
+request_timeout: 120
+disable_thinking: false
+json_mode: false
+
+# 全量前先根据 sample1000 的限流情况调整。
+concurrency: 16
+max_retries: 4
+resume: true
+limit: null
+
